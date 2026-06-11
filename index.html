@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sahith Bodla — The Building</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Geist+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Loading screen -->
+    <div id="loading-screen">
+      <div id="loading-inner">
+        <div id="loading-logo">SB</div>
+        <div id="loading-bar-track"><div id="loading-bar"></div></div>
+        <p id="loading-label">Initializing The Building…</p>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div id="hud-room-name"></div>
+      <div id="hud-controls">WASD · Move &nbsp;|&nbsp; E · Interact &nbsp;|&nbsp; P · About</div>
+      <div id="hud-minimap">
+        <canvas id="minimap-canvas" width="120" height="90"></canvas>
+      </div>
+    </div>
+
+    <!-- Interact prompt (shows near holograms) -->
+    <div id="interact-prompt">
+      <span class="key">E</span>
+      <span id="interact-label">Interact</span>
+    </div>
+
+    <!-- About / Pause overlay -->
+    <div id="about-overlay" class="hidden">
+      <div id="about-panel" class="panel-card" data-room="lobby">
+        <div class="panel-texture"></div>
+        <button class="panel-close" id="about-close">✕</button>
+        <div id="about-content">
+          <div id="about-header">
+            <div id="about-avatar">SB</div>
+            <div id="about-meta">
+              <h1>Sahith Bodla</h1>
+              <p class="mono">SWE · ML Systems · Amazon · Seattle</p>
+            </div>
+          </div>
+          <p id="about-bio">
+            I studied CS at UIUC because I wanted to build models that actually move things, not
+            just recommend them. I now build ML-based demand forecasting at Amazon, where a bad
+            prediction has real downstream consequences. Outside of work, I'm either debugging a
+            training pipeline or figuring out how to get more protein into something I actually want
+            to eat.
+          </p>
+          <div id="about-tags">
+            <span class="tag">UIUC CS+MCS</span>
+            <span class="tag">Amazon</span>
+            <span class="tag">ML Infrastructure</span>
+            <span class="tag">Seattle</span>
+            <span class="tag">Bay Area eventually</span>
+          </div>
+          <div id="about-links">
+            <a href="https://github.com/bodlasahith" target="_blank" rel="noopener">GitHub</a>
+            <a
+              href="https://www.linkedin.com/in/sahith-bodla-a9791120b/"
+              target="_blank"
+              rel="noopener"
+              >LinkedIn</a
+            >
+            <a href="mailto:bodlasahith@gmail.com">Email</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reading panel (hologram interactions) -->
+    <div id="panel-overlay" class="hidden">
+      <div id="panel-card" class="panel-card">
+        <div class="panel-texture"></div>
+        <button class="panel-close" id="panel-close">✕</button>
+        <div id="panel-content"></div>
+        <div id="panel-nav">
+          <button id="panel-prev">← Prev</button>
+          <div id="panel-tags"></div>
+          <button id="panel-next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Room name flash -->
+    <div id="room-flash"></div>
+
+    <!-- World container: two stacked canvases -->
+    <div id="world-container">
+      <canvas id="hologram-canvas"></canvas>
+      <canvas id="world-canvas"></canvas>
+    </div>
+
+    <!-- Three.js via importmap -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
