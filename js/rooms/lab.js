@@ -14,7 +14,7 @@ export const labDef = {
   name: "COMPUTER LAB",
   accentColor: "#4fa8ff",
   spawnCol: 10,
-  spawnRow: 13,
+  spawnRow: 12,
 
   map: [
     [W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W],
