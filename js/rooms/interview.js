@@ -14,7 +14,7 @@ export const interviewDef = {
   name: "INTERVIEW ROOM",
   accentColor: "#7fff6a",
   spawnCol: 10,
-  spawnRow: 13,
+  spawnRow: 12,
 
   map: [
     [W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W],

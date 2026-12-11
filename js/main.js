@@ -10,7 +10,9 @@ import { PanelSystem, AboutPanel } from "./engine/panel.js";
 import { lobbyDef } from "./rooms/lobby.js";
 import { interviewDef } from "./rooms/interview.js";
 import { labDef } from "./rooms/lab.js";
-import { kitchenDef, gymDef, loungeDef } from "./rooms/other-rooms.js";
+import { kitchenDef } from "./rooms/kitchen.js";
+import { gymDef } from "./rooms/gym.js";
+import { loungeDef } from "./rooms/lounge.js";
 
 // ============= ROOM REGISTRY =============
 const ROOMS = {
