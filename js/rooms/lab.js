@@ -103,6 +103,7 @@ export const labDef = {
   holograms: [
     {
       id: "proj-cv-swim",
+      label: "CV Swim",
       tileCol: 3,
       tileRow: 2,
       type: "monitor",
@@ -130,6 +131,7 @@ export const labDef = {
     },
     {
       id: "proj-obj-det",
+      label: "Obj Det",
       tileCol: 7,
       tileRow: 2,
       type: "monitor",
@@ -153,6 +155,7 @@ export const labDef = {
     },
     {
       id: "proj-rag",
+      label: "RAG",
       tileCol: 11,
       tileRow: 2,
       type: "monitor",
@@ -181,6 +184,7 @@ export const labDef = {
     },
     {
       id: "proj-forecaster",
+      label: "Faithful",
       tileCol: 15,
       tileRow: 2,
       type: "monitor",
@@ -203,6 +207,7 @@ export const labDef = {
     },
     {
       id: "proj-distrib",
+      label: "Distrib",
       tileCol: 3,
       tileRow: 6,
       type: "monitor",
@@ -225,6 +230,7 @@ export const labDef = {
     },
     {
       id: "proj-gpu",
+      label: "Aether",
       tileCol: 7,
       tileRow: 6,
       type: "monitor",
@@ -253,6 +259,7 @@ export const labDef = {
     },
     {
       id: "proj-web",
+      label: "Web",
       tileCol: 11,
       tileRow: 6,
       type: "monitor",
@@ -277,6 +284,7 @@ export const labDef = {
     },
     {
       id: "lab-directory",
+      label: "Floor Dir",
       tileCol: 16,
       tileRow: 10,
       type: "building",
