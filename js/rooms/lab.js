@@ -64,7 +64,7 @@ export const labDef = {
       id: "proj-forecaster",
       holoType: "monitor",
       color: "#7fff6a",
-      label: "Forecast",
+      label: "Faithful",
     },
 
     // Row 2 workstations (Systems/Web)
@@ -80,7 +80,7 @@ export const labDef = {
       id: "proj-gpu",
       holoType: "monitor",
       color: "#4fa8ff",
-      label: "GPU",
+      label: "Aether",
     },
     "11,6": {
       type: "hologram",
@@ -103,6 +103,7 @@ export const labDef = {
   holograms: [
     {
       id: "proj-cv-swim",
+      label: "CV Swim",
       tileCol: 3,
       tileRow: 2,
       type: "monitor",
@@ -130,6 +131,7 @@ export const labDef = {
     },
     {
       id: "proj-obj-det",
+      label: "Obj Det",
       tileCol: 7,
       tileRow: 2,
       type: "monitor",
@@ -153,6 +155,7 @@ export const labDef = {
     },
     {
       id: "proj-rag",
+      label: "RAG",
       tileCol: 11,
       tileRow: 2,
       type: "monitor",
@@ -160,15 +163,28 @@ export const labDef = {
       items: [
         {
           roomLabel: "COMPUTER LAB · ML / AI",
-          title: "RAG System",
-          subtitle: "Add your RAG project details here",
-          body: `<p>Add your RAG / LLM project description here.</p>`,
-          tags: ["Python", "LLM", "RAG", "Vector DB"],
+          title: "SimProBot",
+          subtitle: "Aug 2024 – present",
+          body: `
+          <p>A retrieval-augmented assistant that learns from UIUC class content and gives students
+          descriptions and summaries of each course, so they can understand what a class covers
+          before and while taking it.</p>
+          <p>Built with LangChain, OpenAI and LLaMA over a Pinecone vector database, served
+          through AWS SageMaker on a Streamlit site.</p>
+        `,
+          links: [
+            {
+              label: "Demo",
+              url: "https://drive.google.com/file/d/1DRQ5ICJMEHwldMpMDZtw4U3LTM6RCScD/view?usp=sharing",
+            },
+          ],
+          tags: ["Python", "LangChain", "LLaMA", "Pinecone", "AWS SageMaker", "Streamlit"],
         },
       ],
     },
     {
       id: "proj-forecaster",
+      label: "Faithful",
       tileCol: 15,
       tileRow: 2,
       type: "monitor",
@@ -176,15 +192,22 @@ export const labDef = {
       items: [
         {
           roomLabel: "COMPUTER LAB · ML / AI",
-          title: "Demand Forecaster",
-          subtitle: "Supply chain ML project",
-          body: `<p>Add your demand forecasting project details here.</p>`,
-          tags: ["Python", "PySpark", "Time Series", "AWS"],
+          title: "AI Faithfulness Classification Model",
+          subtitle: "Aug 2025 – Dec 2025",
+          body: `
+          <p>An evaluation model that classifies whether AI-generated answers in question-answering
+          tasks are faithful or unfaithful, trained on human-annotated responses.</p>
+          <p>Uses NLP techniques and transformer-based architectures, aimed at making AI outputs
+          easier to check and trust.</p>
+        `,
+          links: [{ label: "GitHub", url: "https://github.com/bodlasahith/Faithfulness-Classification-Model" }],
+          tags: ["Python", "Transformers", "NLP", "LLM Evaluation"],
         },
       ],
     },
     {
       id: "proj-distrib",
+      label: "Distrib",
       tileCol: 3,
       tileRow: 6,
       type: "monitor",
@@ -192,15 +215,22 @@ export const labDef = {
       items: [
         {
           roomLabel: "COMPUTER LAB · SYSTEMS",
-          title: "Distributed Systems Project",
-          subtitle: "Add your systems project details here",
-          body: `<p>Distributed systems project — update with your actual details.</p>`,
-          tags: ["Go", "Distributed Systems", "Consensus"],
+          title: "Asynchronous Distributed System",
+          subtitle: "Aug 2024 – Dec 2024",
+          body: `
+          <p>A distributed system across 10 VMs that runs many tasks concurrently on a network of
+          machines. A SWIM-based membership layer distributes tasks to worker nodes, collects
+          results, and detects and reboots machines that fail.</p>
+          <p>Includes a MapReduce-like task framework and a simulated Apache Spark-style stream
+          processing algorithm, built around fault tolerance and efficient task distribution.</p>
+        `,
+          tags: ["Distributed Systems", "SWIM", "MapReduce", "Stream Processing", "Fault Tolerance"],
         },
       ],
     },
     {
       id: "proj-gpu",
+      label: "Aether",
       tileCol: 7,
       tileRow: 6,
       type: "monitor",
@@ -208,15 +238,28 @@ export const labDef = {
       items: [
         {
           roomLabel: "COMPUTER LAB · SYSTEMS",
-          title: "GPU / Parallel Computing",
-          subtitle: "CUDA parallel programming project",
-          body: `<p>GPU compute project — update with your actual details.</p>`,
-          tags: ["CUDA", "C++", "Parallel Programming", "Nsight"],
+          title: "Aether: P2P Cloud Gaming",
+          subtitle: "Feb 2025 – Aug 2025 · with Rishabh Ranganathan",
+          body: `
+          <p>A decentralized peer-to-peer cloud gaming platform that pools idle resources from user
+          devices into dynamic compute clusters, instead of renting centralized datacenter GPUs.</p>
+          <p>The host encodes frames and streams them to the client over UDP, with a resource monitor
+          and a signaling server alongside.</p>
+        `,
+          links: [
+            { label: "GitHub", url: "https://github.com/bodlasahith/aether-cloud-gaming" },
+            {
+              label: "Paper",
+              url: "https://docs.google.com/document/d/1r1wTMsmd-yngolnqWBeQ2MqI5f-bZApWB4CpKT8ommM/edit?usp=sharing",
+            },
+          ],
+          tags: ["C++", "UDP Streaming", "H.264", "Python", "P2P"],
         },
       ],
     },
     {
       id: "proj-web",
+      label: "Web",
       tileCol: 11,
       tileRow: 6,
       type: "monitor",
@@ -224,15 +267,24 @@ export const labDef = {
       items: [
         {
           roomLabel: "COMPUTER LAB · WEB",
-          title: "Web Project",
-          subtitle: "Add your web project details here",
-          body: `<p>Web / full-stack project — update with your actual details.</p>`,
-          tags: ["React", "Next.js", "Node.js"],
+          title: "Music Poster Generator",
+          subtitle: "Jul 2024 – Aug 2024",
+          body: `
+          <p>Turns albums, artists and tracks into personalized posters using the Spotify API:
+          tracklist posters, album grids, and compilations of your top music.</p>
+          <p>React frontend, Express backend and MongoDB.</p>
+        `,
+          links: [
+            { label: "Live", url: "https://music-posters.vercel.app" },
+            { label: "GitHub", url: "https://github.com/bodlasahith/music-posters" },
+          ],
+          tags: ["React", "Express", "MongoDB", "Spotify API"],
         },
       ],
     },
     {
       id: "lab-directory",
+      label: "Floor Dir",
       tileCol: 16,
       tileRow: 10,
       type: "building",
