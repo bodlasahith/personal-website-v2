@@ -169,6 +169,16 @@ html, body {
 
 #hud-controls.hidden { opacity: 0; }
 
+/* Narrow screens: the hint would sit on top of the room name, so stack it below */
+@media (max-width: 640px) {
+  #hud-controls { top: 36px; left: 20px; right: auto; }
+}
+
+/* Touch screens get the on-screen D-pad instead of WASD / E / P */
+@media (pointer: coarse) {
+  #hud-controls { display: none; }
+}
+
 #hud-minimap {
   position: absolute;
   bottom: 16px;
