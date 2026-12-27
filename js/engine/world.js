@@ -15,6 +15,7 @@ export const T = {
   DECO: 4, // decorative (walkable, drawn on top of floor)
   DESK: 5, // desk / furniture (blocks movement)
   NPC: 6,
+  STAIRS: 7, // staircase between floors (walkable, triggers a floor change)
 };
 
 export class World {
@@ -51,6 +52,7 @@ export class World {
       [T.DECO]: (x, y, col, row) => this._drawFloor(x, y, col, row),
       [T.DESK]: (x, y, col, row) => this._drawDesk(x, y, col, row),
       [T.NPC]: (x, y, col, row) => this._drawFloor(x, y, col, row),
+      [T.STAIRS]: (x, y, col, row) => this._drawStairs(x, y, col, row),
     };
   }
 
@@ -100,7 +102,7 @@ export class World {
   isWalkable(col, row) {
     if (row < 0 || row >= this.rows || col < 0 || col >= this.cols) return false;
     const t = this.map[row][col];
-    return t === T.FLOOR || t === T.DOOR || t === T.HOLO || t === T.DECO || t === T.NPC;
+    return t === T.FLOOR || t === T.DOOR || t === T.HOLO || t === T.DECO || t === T.NPC || t === T.STAIRS;
   }
 
   // Get tile type at col,row
@@ -223,6 +225,36 @@ export class World {
       ctx.globalAlpha = 1;
     }
 
+    ctx.restore();
+  }
+
+  // Staircase: steps that get brighter toward the far end, plus ▲/▼ and the floor it leads to.
+  _drawStairs(x, y, col, row) {
+    const ctx = this.ctx;
+    this._drawFloor(x, y, col, row);
+
+    const meta = this.metaAt(col, row);
+    const glow = meta && meta.color ? meta.color : this.colors.door_glow;
+    const up = !meta || meta.dir !== "down";
+    const steps = 5;
+    const stepH = (TILE_SIZE - 14) / steps;
+
+    ctx.save();
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 10;
+    for (let i = 0; i < steps; i++) {
+      // Going up, the top step is brightest; going down, the bottom one is.
+      const t = up ? 1 - i / steps : (i + 1) / steps;
+      ctx.globalAlpha = 0.25 + 0.6 * t;
+      ctx.fillStyle = glow;
+      ctx.fillRect(x + 6, y + 3 + i * stepH, TILE_SIZE - 12, stepH - 2);
+    }
+    ctx.globalAlpha = 0.85 + 0.15 * Math.sin(Date.now() / 600);
+    ctx.font = "600 9px Syne, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = glow;
+    const label = meta && meta.label ? meta.label : "";
+    ctx.fillText(`${up ? "▲" : "▼"} ${label}`.trim(), x + TILE_SIZE / 2, y + TILE_SIZE - 2);
     ctx.restore();
   }
 
