@@ -8,6 +8,12 @@ import { TILE_SIZE } from "./world.js";
 const PROXIMITY_TILES = 1.8; // interact distance in tiles
 const GLOW_NEAR = 0.8; // extra glow intensity when close
 
+// Scratch objects for update(), reused every frame
+const _raycaster = new THREE.Raycaster();
+const _ndc = new THREE.Vector2();
+const _floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const _hit = new THREE.Vector3();
+
 export class HologramSystem {
   constructor(canvas) {
     this.canvas = canvas;
@@ -50,6 +56,10 @@ export class HologramSystem {
     this.renderer.setSize(w, h, false);
     this.viewW = w;
     this.viewH = h;
+    // Without this the projection stays 1:1 and every hologram is stretched
+    // and drawn away from its pad.
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
   }
 
   // Clear all holograms from the scene
@@ -222,34 +232,32 @@ export class HologramSystem {
   update(dt, camX, camY, viewW, viewH) {
     this.time += dt;
 
-    // Recalculate frustum based on viewport size
-    // Map tile coords → screen pixel → NDC → 3D world for Three.js
-    // Simpler approach: use orthographic-ish mapping
-    // We position each hologram group in 3D space such that it lines up with its tile on screen.
-
-    // Our 3D camera looks at (0,0,0) from (0,12,10).
-    // We need to project tile positions to 3D world coords.
-    // Strategy: treat the XZ plane as our world. x=tile col, z=tile row.
-    // The 2D cam offset is reflected by shifting all 3D objects.
-
-    const tileOffsetX = camX / TILE_SIZE;
-    const tileOffsetZ = camY / TILE_SIZE;
-
-    // Center of visible tiles
-    const visibleCols = viewW / TILE_SIZE;
-    const visibleRows = viewH / TILE_SIZE;
+    // Place each hologram so it floats above its pad on the 2D canvas:
+    // take the pad's screen pixel, cast a ray from the 3D camera through it,
+    // and put the hologram where that ray meets the floor plane (y = 0).
+    // Scale by world-units-per-pixel at that depth so a hologram is about one
+    // tile wide whatever the viewport size (0.8 leaves a margin to the next pad).
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
 
     this.holograms.forEach((h) => {
-      const localCol = h.def.tileCol - tileOffsetX - visibleCols / 2;
-      const localRow = h.def.tileRow - tileOffsetZ - visibleRows / 2;
+      const sx = h.def.tileCol * TILE_SIZE + TILE_SIZE / 2 - camX;
+      const sy = h.def.tileRow * TILE_SIZE + TILE_SIZE / 2 - camY;
+      _ndc.set((sx / viewW) * 2 - 1, -(sy / viewH) * 2 + 1);
+      _raycaster.setFromCamera(_ndc, this.camera);
+      if (!_raycaster.ray.intersectPlane(_floor, _hit)) {
+        h.group.visible = false;
+        return;
+      }
+      h.group.visible = true;
+      const unitsPerPx = (2 * _hit.distanceTo(this.camera.position) * tanHalfFov) / viewH;
+      const scale = 0.8 * TILE_SIZE * unitsPerPx;
 
       // Bob animation
       const bob = Math.sin(this.time * 1.2 + h.phase) * 0.18;
       const targetY = h.baseY + bob + (h.near ? 0.15 : 0);
 
-      h.group.position.x = localCol * 1.4;
-      h.group.position.y = targetY;
-      h.group.position.z = localRow * 1.0;
+      h.group.scale.setScalar(scale);
+      h.group.position.set(_hit.x, targetY * scale, _hit.z);
 
       // Rotation
       if (h.mesh instanceof THREE.Group) {

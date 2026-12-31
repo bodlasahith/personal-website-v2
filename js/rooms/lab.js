@@ -1,256 +1,149 @@
 // ============================================
-// lab.js — The Computer Lab (Floor 1: ML/AI)
+// lab.js — The Computer Lab (multi-floor)
+// Each floor is its own room grid; staircase tiles move between them
+// (plan.md "Multi-floor mechanic"). Project content lives in data/projects.js.
 // ============================================
 
 import { T } from "../engine/world.js";
+import { PROJECTS } from "../data/projects.js";
 
 const W = T.WALL,
   F = T.FLOOR,
   D = T.DOOR,
   H = T.HOLO,
-  K = T.DESK;
+  K = T.DESK,
+  S = T.STAIRS;
 
-export const labDef = {
-  name: "COMPUTER LAB",
-  accentColor: "#4fa8ff",
-  spawnCol: 10,
-  spawnRow: 12,
+const ACCENT = "#4fa8ff";
 
-  map: [
-    [W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W],
-    [W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W],
-    [W, F, K, H, F, F, K, H, F, F, K, H, F, F, K, H, F, F, F, W], // workstations row 1
-    [W, F, K, F, F, F, K, F, F, F, K, F, F, F, K, F, F, F, F, W],
-    [W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W],
-    [W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W],
-    [W, F, K, H, F, F, K, H, F, F, K, H, F, F, F, F, F, F, F, W], // workstations row 2
-    [W, F, K, F, F, F, K, F, F, F, K, F, F, F, F, F, F, F, F, W],
-    [W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W],
-    [W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W],
-    [W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, H, F, F, W], // floor directory hologram
-    [W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W],
-    [W, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, F, W],
-    [W, F, F, F, F, F, F, F, F, F, D, F, F, F, F, F, F, F, F, W], // exit to lobby
-    [W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W, W],
-  ],
+// Top to bottom, as the floor directory lists them.
+export const FLOORS = [
+  { key: "web", roomId: "lab-3", short: "F3", name: "Floor 3", topic: "Web & Full-stack" },
+  { key: "systems", roomId: "lab-2", short: "F2", name: "Floor 2", topic: "Systems & Infrastructure" },
+  { key: "ml", roomId: "lab", short: "G", name: "Ground Floor", topic: "ML / AI" },
+  { key: "hw", roomId: "lab-b1", short: "B1", name: "Basement", topic: "Hardware & Embedded" },
+];
 
-  meta: {
-    "10,13": { type: "door", dest: "lobby", color: "#5ab4ff", label: "LOBBY" },
+// Fixed tile positions shared by every floor (20 cols × 13 rows).
+const COLS = 20;
+const ROWS = 13;
+const MONITOR_COLS = [3, 7, 11, 15]; // hologram tile; its desk sits one col to the left
+const MONITOR_ROW = 2;
+const STAIRS_UP = { col: 18, row: 10 };
+const STAIRS_DOWN = { col: 1, row: 10 };
+const DIRECTORY = { col: 15, row: 8 };
+const LOBBY_DOOR = { col: 10, row: 11 };
 
-    // Row 1 workstations (ML/AI projects)
-    "3,2": {
-      type: "hologram",
-      id: "proj-cv-swim",
-      holoType: "monitor",
-      color: "#4fa8ff",
-      label: "CV Swim",
-    },
-    "7,2": {
-      type: "hologram",
-      id: "proj-obj-det",
-      holoType: "monitor",
-      color: "#4fa8ff",
-      label: "Obj Det",
-    },
-    "11,2": {
-      type: "hologram",
-      id: "proj-rag",
-      holoType: "monitor",
-      color: "#7fff6a",
-      label: "RAG",
-    },
-    "15,2": {
-      type: "hologram",
-      id: "proj-forecaster",
-      holoType: "monitor",
-      color: "#7fff6a",
-      label: "Forecast",
-    },
+function floorDirectoryBody(currentKey) {
+  return FLOORS.map((f) => {
+    const projects = Object.values(PROJECTS)
+      .filter((p) => p.floor === f.key)
+      .map((p) => p.items[0].title)
+      .join(" · ");
+    const here = f.key === currentKey;
+    const head = `<strong${here ? ' style="color:var(--room-lab)"' : ""}>${f.name} (${f.short})</strong> — ${f.topic}${
+      here ? " (you are here)" : ""
+    }`;
+    return `<p style="margin-top:8px${here ? "" : ";opacity:0.7"}">${head}<br><span style="font-size:13px">${
+      projects || "Empty for now"
+    }</span></p>`;
+  }).join("\n");
+}
 
-    // Row 2 workstations (Systems/Web)
-    "3,6": {
-      type: "hologram",
-      id: "proj-distrib",
-      holoType: "monitor",
-      color: "#4fa8ff",
-      label: "Distrib",
-    },
-    "7,6": {
-      type: "hologram",
-      id: "proj-gpu",
-      holoType: "monitor",
-      color: "#4fa8ff",
-      label: "GPU",
-    },
-    "11,6": {
-      type: "hologram",
-      id: "proj-web",
-      holoType: "monitor",
-      color: "#7fff6a",
-      label: "Web",
-    },
+function buildFloor(index) {
+  const floor = FLOORS[index];
+  const above = FLOORS[index - 1];
+  const below = FLOORS[index + 1];
+  const isGround = floor.roomId === "lab";
 
-    // Floor directory
-    "16,10": {
-      type: "hologram",
-      id: "lab-directory",
-      holoType: "building",
-      color: "#4fa8ff",
-      label: "Floor Dir",
-    },
-  },
+  const map = Array.from({ length: ROWS }, (_, r) =>
+    Array.from({ length: COLS }, (_, c) => (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 ? W : F))
+  );
+  const meta = {};
+  const holograms = [];
 
-  holograms: [
-    {
-      id: "proj-cv-swim",
-      tileCol: 3,
-      tileRow: 2,
-      type: "monitor",
-      color: "#4fa8ff",
-      items: [
-        {
-          roomLabel: "COMPUTER LAB · ML / AI",
-          title: "Computer Vision for Swimming",
-          subtitle: "Jan 2022 – May 2022",
-          body: `
-          <p>Built a computer vision system for analyzing swimming technique. Developed a supervised
-          learning model to determine the biomechanical efficiency of a swimmer performing freestyle,
-          using pose estimation and motion analysis.</p>
-          <p>Produced a 12-week development blog documenting the full research and build process.</p>
-        `,
-          links: [
-            {
-              label: "View Project",
-              url: "https://docs.google.com/presentation/d/1txKxix6OIB2m5izLp71KPErf4TcuT7JViL3AIyrwne8/edit?usp=sharing",
-            },
-          ],
-          tags: ["Python", "OpenCV", "MediaPipe", "Pose Estimation", "Supervised Learning"],
-        },
-      ],
-    },
-    {
-      id: "proj-obj-det",
-      tileCol: 7,
-      tileRow: 2,
-      type: "monitor",
-      color: "#4fa8ff",
-      items: [
-        {
-          roomLabel: "COMPUTER LAB · ML / AI",
-          title: "Object Detection for the Visually Impaired",
-          subtitle: "May 2021 – Aug 2021",
-          body: `
-          <p>Built a wearable device providing the visually impaired with real-time awareness of
-          their surroundings. Used ultrasonic sensors mounted on an Arduino to detect obstacles
-          and relay auditory feedback to the user.</p>
-          <p>Mounted on a lightweight nose-worn frame, the system is compact, cost-effective,
-          and designed to complement traditional cane navigation.</p>
-        `,
-          links: [{ label: "GitHub", url: "https://github.com/bodlasahith/object-detection" }],
-          tags: ["C++", "Arduino", "Ultrasonic Sensors", "Embedded Systems"],
-        },
-      ],
-    },
-    {
-      id: "proj-rag",
-      tileCol: 11,
-      tileRow: 2,
-      type: "monitor",
-      color: "#7fff6a",
-      items: [
-        {
-          roomLabel: "COMPUTER LAB · ML / AI",
-          title: "RAG System",
-          subtitle: "Add your RAG project details here",
-          body: `<p>Add your RAG / LLM project description here.</p>`,
-          tags: ["Python", "LLM", "RAG", "Vector DB"],
-        },
-      ],
-    },
-    {
-      id: "proj-forecaster",
-      tileCol: 15,
-      tileRow: 2,
-      type: "monitor",
-      color: "#7fff6a",
-      items: [
-        {
-          roomLabel: "COMPUTER LAB · ML / AI",
-          title: "Demand Forecaster",
-          subtitle: "Supply chain ML project",
-          body: `<p>Add your demand forecasting project details here.</p>`,
-          tags: ["Python", "PySpark", "Time Series", "AWS"],
-        },
-      ],
-    },
-    {
-      id: "proj-distrib",
-      tileCol: 3,
-      tileRow: 6,
-      type: "monitor",
-      color: "#4fa8ff",
-      items: [
-        {
-          roomLabel: "COMPUTER LAB · SYSTEMS",
-          title: "Distributed Systems Project",
-          subtitle: "Add your systems project details here",
-          body: `<p>Distributed systems project — update with your actual details.</p>`,
-          tags: ["Go", "Distributed Systems", "Consensus"],
-        },
-      ],
-    },
-    {
-      id: "proj-gpu",
-      tileCol: 7,
-      tileRow: 6,
-      type: "monitor",
-      color: "#4fa8ff",
-      items: [
-        {
-          roomLabel: "COMPUTER LAB · SYSTEMS",
-          title: "GPU / Parallel Computing",
-          subtitle: "CUDA parallel programming project",
-          body: `<p>GPU compute project — update with your actual details.</p>`,
-          tags: ["CUDA", "C++", "Parallel Programming", "Nsight"],
-        },
-      ],
-    },
-    {
-      id: "proj-web",
-      tileCol: 11,
-      tileRow: 6,
-      type: "monitor",
-      color: "#7fff6a",
-      items: [
-        {
-          roomLabel: "COMPUTER LAB · WEB",
-          title: "Web Project",
-          subtitle: "Add your web project details here",
-          body: `<p>Web / full-stack project — update with your actual details.</p>`,
-          tags: ["React", "Next.js", "Node.js"],
-        },
-      ],
-    },
-    {
-      id: "lab-directory",
-      tileCol: 16,
-      tileRow: 10,
-      type: "building",
-      color: "#4fa8ff",
-      items: [
-        {
-          roomLabel: "COMPUTER LAB",
-          title: "Floor Directory",
-          subtitle: "Navigate between project categories",
-          body: `
-          <p><strong style="color:var(--room-lab)">Ground Floor</strong> — ML / AI Projects (current)</p>
-          <p style="margin-top:8px;opacity:0.5">Floor 2 — Systems & Infrastructure (coming soon)</p>
-          <p style="margin-top:8px;opacity:0.5">Floor 3 — Web & Full-stack (coming soon)</p>
-          <p style="margin-top:8px;opacity:0.5">Basement — Hardware & Embedded (coming soon)</p>
-        `,
-          tags: ["ML/AI", "Systems", "Web", "Hardware"],
-        },
-      ],
-    },
-  ],
-};
+  const ids = Object.keys(PROJECTS).filter((id) => PROJECTS[id].floor === floor.key);
+  if (ids.length > MONITOR_COLS.length) {
+    throw new Error(`Lab ${floor.name}: ${ids.length} projects, only ${MONITOR_COLS.length} workstations`);
+  }
+  ids.forEach((id, i) => {
+    const p = PROJECTS[id];
+    const col = MONITOR_COLS[i];
+    map[MONITOR_ROW][col - 1] = K;
+    map[MONITOR_ROW + 1][col - 1] = K;
+    map[MONITOR_ROW][col] = H;
+    meta[`${col},${MONITOR_ROW}`] = { type: "hologram", id, holoType: "monitor", color: p.color, label: p.label };
+    holograms.push({ id, label: p.label, tileCol: col, tileRow: MONITOR_ROW, type: "monitor", color: p.color, items: p.items });
+  });
+
+  // Floor directory hologram next to the stairs, on every floor.
+  map[DIRECTORY.row][DIRECTORY.col] = H;
+  meta[`${DIRECTORY.col},${DIRECTORY.row}`] = {
+    type: "hologram",
+    id: "lab-directory",
+    holoType: "building",
+    color: ACCENT,
+    label: "Floor Directory",
+  };
+  holograms.push({
+    id: "lab-directory",
+    label: "Floor Directory",
+    tileCol: DIRECTORY.col,
+    tileRow: DIRECTORY.row,
+    type: "building",
+    color: ACCENT,
+    items: [
+      {
+        roomLabel: `COMPUTER LAB · ${floor.name.toUpperCase()}`,
+        title: "Floor Directory",
+        subtitle: "Stairs: ▲ up on the right, ▼ down on the left",
+        body: floorDirectoryBody(floor.key),
+        tags: FLOORS.map((f) => f.topic),
+      },
+    ],
+  });
+
+  // Stairs land you one tile beside the matching staircase on the other floor,
+  // so arriving doesn't immediately send you back.
+  if (above) {
+    map[STAIRS_UP.row][STAIRS_UP.col] = S;
+    meta[`${STAIRS_UP.col},${STAIRS_UP.row}`] = {
+      type: "stairs",
+      dir: "up",
+      dest: above.roomId,
+      spawn: { col: STAIRS_DOWN.col + 1, row: STAIRS_DOWN.row },
+      color: ACCENT,
+      label: above.short, // full names don't fit on one tile
+    };
+  }
+  if (below) {
+    map[STAIRS_DOWN.row][STAIRS_DOWN.col] = S;
+    meta[`${STAIRS_DOWN.col},${STAIRS_DOWN.row}`] = {
+      type: "stairs",
+      dir: "down",
+      dest: below.roomId,
+      spawn: { col: STAIRS_UP.col - 1, row: STAIRS_UP.row },
+      color: ACCENT,
+      label: below.short,
+    };
+  }
+
+  if (isGround) {
+    map[LOBBY_DOOR.row][LOBBY_DOOR.col] = D;
+    meta[`${LOBBY_DOOR.col},${LOBBY_DOOR.row}`] = { type: "door", dest: "lobby", color: "#5ab4ff", label: "LOBBY" };
+  }
+
+  return {
+    name: isGround ? "COMPUTER LAB" : `LAB · ${floor.name.toUpperCase()}`, // short enough for the banner
+    accentColor: ACCENT,
+    spawnCol: LOBBY_DOOR.col,
+    spawnRow: LOBBY_DOOR.row - 1,
+    map,
+    meta,
+    holograms,
+  };
+}
+
+// roomId → room definition, for main.js's room registry.
+export const labRooms = Object.fromEntries(FLOORS.map((f, i) => [f.roomId, buildFloor(i)]));
+export const labDef = labRooms.lab;

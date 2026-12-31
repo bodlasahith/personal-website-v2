@@ -50,14 +50,14 @@ export const interviewDef = {
       id: "exp-intern1",
       holoType: "badge",
       color: "#7fff6a",
-      label: "Intern",
+      label: "AMZN Intern",
     },
     "17,3": {
       type: "hologram",
       id: "exp-intern2",
       holoType: "badge",
       color: "#4fa8ff",
-      label: "Intern",
+      label: "Gen Intern",
     },
     "9,11": {
       type: "hologram",
@@ -121,14 +121,21 @@ export const interviewDef = {
       tileRow: 3,
       type: "badge",
       color: "#7fff6a",
-      label: "Internship",
+      label: "AMZN Intern",
       items: [
         {
           roomLabel: "INTERVIEW ROOM",
-          title: "Software Engineering Intern",
-          subtitle: "Add your internship details here",
-          body: `<p>Internship experience — update with your actual details.</p>`,
-          tags: ["Intern"],
+          title: "Amazon — Software Development Engineer Intern",
+          subtitle: "Buy with Prime · May 2025 – Aug 2025",
+          body: `
+          <p>Built an internal web tool for Buy with Prime's on-call engineers to speed up root
+          cause analysis of system failures and operational alerts. It aggregates real-time order
+          and return data from multiple AWS services and internal APIs into a cross-service timeline.</p>
+          <p>Vue.js frontend with a Lambda backend (Java, CDK in TypeScript). Also worked on a GenAI
+          timeline summarizer on Amazon's internal MCP architecture that highlights anomalies and
+          critical severities.</p>
+        `,
+          tags: ["Vue.js", "AWS Lambda", "Java", "TypeScript", "CDK", "GenAI"],
         },
       ],
     },
@@ -138,14 +145,20 @@ export const interviewDef = {
       tileRow: 3,
       type: "badge",
       color: "#4fa8ff",
-      label: "Internship",
+      label: "Gen Intern",
       items: [
         {
           roomLabel: "INTERVIEW ROOM",
-          title: "Software Engineering Intern",
-          subtitle: "Add your internship details here",
-          body: `<p>Internship experience — update with your actual details.</p>`,
-          tags: ["Intern"],
+          title: "Gen Digital — Software Engineer Intern",
+          subtitle: "Email privacy & security · Jun 2024 – Aug 2024",
+          body: `
+          <p>Worked on a system that removes email trackers from users' alias emails and gives
+          AI-driven feedback on the risk or scam level of incoming mail, to protect users from
+          phishing and other email-based threats.</p>
+          <p>Built with a cross-functional team in TypeScript, tested with Jest, with infrastructure
+          on AWS via Terraform.</p>
+        `,
+          tags: ["TypeScript", "Jest", "Terraform", "AWS", "HTML/CSS"],
         },
       ],
     },

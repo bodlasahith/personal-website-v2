@@ -65,9 +65,10 @@ export class PanelSystem {
     // Populate content
     this.content.innerHTML = item.html || this._defaultHTML(item);
 
-    // Tags
+    // Tags: the default layout already lists them in the body (.tech-tags),
+    // so the footer only shows them for items that supply their own HTML.
     this.tagsEl.innerHTML = "";
-    if (item.tags) {
+    if (item.tags && item.html) {
       item.tags.forEach((tag) => {
         const span = document.createElement("span");
         span.className = "tag";
