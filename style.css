@@ -685,3 +685,96 @@ html, body {
 @media (pointer: coarse) {
   #dpad, #interact-btn { display: flex; align-items: center; justify-content: center; }
 }
+/* ============ QUICK VIEW (js/engine/quickview.js) ============ */
+#quick-open {
+  position: fixed;
+  top: 38px;
+  right: 20px;
+  z-index: 12;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--ui-border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+#quick-open:hover, #quick-open:focus-visible { color: var(--text-primary); border-color: rgba(127,255,106,0.4); }
+
+@media (max-width: 640px) {
+  #quick-open { top: 10px; right: 12px; }
+}
+
+/* Under the reading panel (z 30) so a panel opened from the list sits on top
+   and closing it lands back on the list. */
+#quick-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+#quick-overlay.visible { opacity: 1; pointer-events: all; }
+#quick-overlay.hidden { display: none; }
+
+#quick-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 28px 20px;
+  transform: none; /* no tilt: this one is for reading fast */
+}
+#quick-header { flex: none; margin-bottom: 14px; padding-right: 28px; }
+#quick-title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3vw, 26px);
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+#quick-sub { font-size: 14px; color: var(--text-secondary); margin: 0; }
+
+#quick-list { overflow-y: auto; min-height: 0; padding-right: 4px; }
+.quick-room { margin-top: 16px; }
+.quick-room-name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  color: var(--room-accent, var(--room-interview));
+  margin: 0 0 6px;
+}
+.quick-room ul { list-style: none; margin: 0; padding: 0; }
+.quick-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  margin: 2px 0;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+}
+.quick-item:hover, .quick-item:focus-visible {
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+  outline: none;
+}
+.quick-item-title { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+.quick-item-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+.quick-soon { padding: 6px 10px; font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }

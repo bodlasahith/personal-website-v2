@@ -28,11 +28,13 @@
     <!-- HUD -->
     <div id="hud">
       <div id="hud-room-name"></div>
-      <div id="hud-controls">WASD · Move &nbsp;|&nbsp; E · Interact &nbsp;|&nbsp; P · About</div>
+      <div id="hud-controls">WASD · Move &nbsp;|&nbsp; E · Interact &nbsp;|&nbsp; P · About &nbsp;|&nbsp; L · Quick view</div>
       <div id="hud-minimap">
         <canvas id="minimap-canvas" width="120" height="90"></canvas>
       </div>
     </div>
+
+    <button type="button" id="quick-open" aria-controls="quick-overlay" aria-expanded="false" title="Everything in the building as a list (L)">☰ Quick view</button>
 
     <!-- Interact prompt (shows near holograms) -->
     <div id="interact-prompt">
@@ -78,6 +80,20 @@
             <a href="mailto:bodlasahith@gmail.com">Email</a>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Quick view: every room's content as a plain list (js/engine/quickview.js) -->
+    <div id="quick-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="quick-title">
+      <div id="quick-panel" class="panel-card" data-room="lobby">
+        <div class="panel-texture"></div>
+        <button type="button" class="panel-close" id="quick-close" aria-label="Close quick view">✕</button>
+        <div id="quick-header">
+          <div class="panel-room-label">THE BUILDING · QUICK VIEW</div>
+          <h2 id="quick-title">Everything, no walking</h2>
+          <p id="quick-sub">Every hologram in the building, room by room. Pick one to read it; close it to come back here.</p>
+        </div>
+        <div id="quick-list"></div>
       </div>
     </div>
 

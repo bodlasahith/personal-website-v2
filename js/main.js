@@ -6,6 +6,7 @@ import { World, T, TILE_SIZE } from "./engine/world.js";
 import { Sprite } from "./engine/sprite.js";
 import { HologramSystem } from "./engine/hologram.js";
 import { PanelSystem, AboutPanel } from "./engine/panel.js";
+import { QuickView } from "./engine/quickview.js";
 
 import { lobbyDef } from "./rooms/lobby.js";
 import { interviewDef } from "./rooms/interview.js";
@@ -33,6 +34,9 @@ const world = new World(worldCanvas);
 const holoSys = new HologramSystem(hologramCanvas);
 const panel = new PanelSystem();
 const about = new AboutPanel();
+// Reading order for the quick view: the lobby, then the doors left to right, Lab floors top to bottom.
+const QUICK_ORDER = ["lobby", "interview", "lab-3", "lab-2", "lab", "lab-b1", "kitchen", "gym", "lounge"];
+const quick = new QuickView(panel, ROOMS, QUICK_ORDER);
 const sprite = new Sprite(world);
 
 const hudRoomName = document.getElementById("hud-room-name");
@@ -58,6 +62,12 @@ async function init() {
 
   setupMobile();
   setupControlsHide();
+
+  // Shareable link straight to the list: …/#quick
+  if (location.hash === "#quick") quick.open();
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#quick") quick.open();
+  });
 }
 
 function simulateLoad() {
@@ -181,7 +191,7 @@ function gameLoop(timestamp) {
   const delta = Math.min((timestamp - lastTime) / 1000, 0.05);
   lastTime = timestamp;
 
-  if (panel.isOpen || about.isOpen) {
+  if (panel.isOpen || about.isOpen || quick.isOpen) {
     // Still render world, just don't move sprite
     renderWorld();
     holoSys.update(delta, world.camX, world.camY, world.viewW, world.viewH);
@@ -301,7 +311,7 @@ function checkProximity() {
 
 // E key interaction
 window.addEventListener("keydown", (e) => {
-  if ((e.key === "e" || e.key === "E") && !panel.isOpen && !about.isOpen) {
+  if ((e.key === "e" || e.key === "E") && !panel.isOpen && !about.isOpen && !quick.isOpen) {
     if (nearHologram) {
       e.preventDefault();
       openHologram(nearHologram);
@@ -366,12 +376,12 @@ function setupMobile() {
     "touchstart",
     (e) => {
       e.preventDefault();
-      if (nearHologram && !panel.isOpen) openHologram(nearHologram);
+      if (nearHologram && !panel.isOpen && !quick.isOpen) openHologram(nearHologram);
     },
     { passive: false },
   );
   interactBtn.addEventListener("click", () => {
-    if (nearHologram && !panel.isOpen) openHologram(nearHologram);
+    if (nearHologram && !panel.isOpen && !quick.isOpen) openHologram(nearHologram);
   });
 }
 
